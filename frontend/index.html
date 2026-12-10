@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SVD FirmwareGuard</title>
+<style>
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+:root{--g:#39ff88;--p:#a78bfa;--pd:#2a1556;--tx:#ecfff4;--mu:#9a8fba;--bad:#ff6b8a;--warn:#ffc857;
+--ui:"Segoe UI",ui-sans-serif,system-ui,sans-serif;--mono:ui-monospace,"Cascadia Code",Consolas,monospace}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;color:var(--tx);font-family:var(--ui)}
+body{overflow:hidden}
+#haze{position:fixed;inset:0;z-index:0;opacity:0;transition:opacity 1.4s;background:radial-gradient(ellipse at 50% 100%,#5b3fb5 0,#2a1556 38%,#0d0620 75%)}
+#ground{position:fixed;left:0;right:0;bottom:0;height:38vh;z-index:1;opacity:0;transition:opacity 1.2s;pointer-events:none;background:radial-gradient(ellipse at 50% 100%,rgba(57,255,136,.6),rgba(57,255,136,.14) 45%,transparent 72%)}
+#ground::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(57,255,136,.3) 0 1px,transparent 1px 64px),repeating-linear-gradient(0deg,rgba(57,255,136,.3) 0 1px,transparent 1px 36px);transform:perspective(260px) rotateX(58deg);transform-origin:bottom;-webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
+body.hit #haze{opacity:1}body.hit #ground{opacity:1}
+body.dash #haze{opacity:.55}body.dash #ground{opacity:.4}
+#beam{position:fixed;left:50%;top:50vh;width:4px;height:0;margin-left:-2px;border-radius:4px;z-index:5;opacity:0;transform:translateY(-100%);background:linear-gradient(transparent,var(--g) 60%,#fff);box-shadow:0 0 22px 6px var(--g)}
+body.drop #beam{animation:drop 1s cubic-bezier(.65,0,.35,1) forwards}
+@keyframes drop{0%{top:50vh;height:0;opacity:1}30%{height:140px;opacity:1}100%{top:100vh;height:140px;opacity:0}}
+#ring{position:fixed;left:50%;bottom:0;z-index:4;width:10px;height:4px;border-radius:50%;border:2px solid var(--g);box-shadow:0 0 30px var(--g);opacity:0;transform:translate(-50%,50%)}
+body.hit #ring{animation:ring 1.3s ease-out}
+@keyframes ring{0%{opacity:1;width:10px;height:4px}100%{opacity:0;width:150vw;height:46vh}}
+.scene{position:fixed;inset:0;z-index:2;overflow:auto;opacity:0;pointer-events:none;transition:opacity .7s,transform .7s,filter .7s}
+.scene.on{opacity:1;pointer-events:auto}
+#s1{display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:34px}
+.frame{position:relative;padding:clamp(28px,6vw,60px) clamp(34px,9vw,120px);border-radius:30px;text-align:center;background:rgba(0,0,0,.55)}
+.frame::before,.frame::after{content:"";position:absolute;inset:-2px;border-radius:32px;padding:2px;background:conic-gradient(from var(--a),transparent 0 68%,var(--g) 92%,#fff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 3.4s linear infinite}
+.frame::after{filter:blur(14px)}
+@keyframes spin{to{--a:360deg}}
+h1{margin:0;font-size:clamp(2.6rem,10vw,7rem);font-weight:200;letter-spacing:.06em;text-shadow:0 0 34px rgba(57,255,136,.6)}
+.sub{margin:10px 0 0;color:var(--mu);font-size:clamp(.9rem,2.4vw,1.1rem)}
+.tap{margin:0;color:var(--g);letter-spacing:.12em;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+#s1.leave .frame,#s1.leave .tap{opacity:0;transition:opacity .8s .15s}
+button,.tab,.card,select,input,textarea{transition:transform .28s cubic-bezier(.34,1.56,.64,1),box-shadow .28s,border-color .28s,background .28s,color .28s}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid rgba(167,139,250,.4);background:rgba(42,21,86,.7);border-radius:12px;padding:9px 16px}
+button:hover:not(:disabled),.tab:hover,select:hover,input:hover{transform:translateY(-4px) scale(1.06);box-shadow:0 10px 26px rgba(57,255,136,.35);border-color:var(--g)}
+button:disabled{opacity:.6;cursor:wait}
+textarea:hover{transform:scale(1.012);border-color:var(--g)}
+button:focus-visible,.tab:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.sel,#go{background:linear-gradient(135deg,#1fbf63,var(--g));color:#04140a;border:0;font-weight:700}
+.ghost{background:transparent}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(24px,5vw,56px) 20px 120px}
+h2{font-weight:300;font-size:clamp(1.8rem,5vw,3rem);margin:0 0 6px}
+.mut{color:var(--mu)}
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:20px 0 26px}
+input,select,textarea{background:rgba(8,4,20,.75);border:1px solid rgba(167,139,250,.35);border-radius:12px;padding:10px 14px}
+#q{flex:1;min-width:200px}
+#off{padding:8px 14px;border-radius:10px;background:rgba(255,200,87,.12);border:1px solid var(--warn);color:var(--warn);font-size:.9rem}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.card{padding:22px;border-radius:20px;background:rgba(20,10,44,.72);backdrop-filter:blur(8px);border:1px solid rgba(167,139,250,.28)}
+.card:hover{transform:translateY(-8px) scale(1.04);box-shadow:0 18px 44px rgba(57,255,136,.3);border-color:var(--g)}
+#s2.in .card{animation:rise .7s backwards;animation-delay:calc(var(--i)*110ms)}
+@keyframes rise{from{opacity:0;transform:translateY(60px) scale(.88)}}
+.ic{font-size:1.8rem;color:var(--g);text-shadow:0 0 16px var(--g)}
+.card h3{margin:6px 0 2px;font-size:1.35rem;font-weight:600}
+.fam{color:var(--p);font-size:.92rem}
+.more{max-height:0;overflow:hidden;transition:max-height .45s ease;font-size:.92rem;line-height:1.5}
+.card.open .more{max-height:260px}
+.more code{color:var(--g);font-family:var(--mono)}
+.row{display:flex;gap:10px;margin-top:16px}
+#s2.fade{opacity:0;transform:scale(1.1);filter:blur(14px)}
+#s3 .top{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:16px 20px}
+#chip{font-size:1.4rem;font-weight:600}
+.badge{padding:4px 12px;border-radius:99px;background:rgba(57,255,136,.14);color:var(--g);font-size:.85rem}
+.sp{flex:1}
+.grid{display:grid;grid-template-columns:minmax(300px,390px) 1fr;gap:20px;padding:0 20px 90px;max-width:1400px;margin:0 auto}
+#s3.on .grid{animation:dIn .9s backwards}
+@keyframes dIn{from{opacity:0;transform:scale(.94);filter:blur(10px)}}
+.panel{padding:18px;border-radius:20px;background:rgba(14,7,32,.8);backdrop-filter:blur(10px);border:1px solid rgba(167,139,250,.25);position:relative;overflow:hidden}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:7px 14px;border-radius:10px;cursor:pointer;background:rgba(42,21,86,.55);border:1px solid rgba(167,139,250,.3);font-size:.92rem}
+.tab.on{background:var(--g);color:#04140a;font-weight:700;border-color:var(--g)}
+textarea{width:100%;min-height:150px;resize:vertical;line-height:1.5}
+.pres{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pres button{padding:6px 12px;font-size:.85rem;border-radius:99px}
+.opt{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--mu);font-size:.9rem}
+#go{width:100%;padding:13px;font-size:1rem;border-radius:14px}
+pre{margin:0;max-height:430px;overflow:auto;font-family:var(--mono);font-size:.86rem;line-height:1.55;white-space:pre;color:#d9d2f0}
+pre i{font-style:normal}.c{color:#7f8aa8}.s{color:#ffc857}.p{color:var(--p)}.k{color:var(--g)}.n{color:#ff9ecb}
+.hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.scan::after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--g);box-shadow:0 0 22px 5px var(--g);animation:sc 1.2s ease-in-out infinite alternate}
+@keyframes sc{from{top:0}to{top:100%}}
+.pill{padding:5px 12px;border-radius:99px;font-size:.82rem;font-weight:700}
+.pill.ok{background:rgba(57,255,136,.16);color:var(--g)}.pill.no{background:rgba(255,107,138,.16);color:var(--bad)}
+.att{margin:12px 0;padding:13px 15px;border-radius:14px;font-size:.88rem;line-height:1.5;border:1px solid}
+.att.good{background:rgba(57,255,136,.07);border-color:rgba(57,255,136,.35)}
+.att.bad{background:rgba(255,107,138,.08);border-color:rgba(255,107,138,.4)}
+.er{color:var(--bad);margin-top:6px}.wr{color:var(--warn);margin-top:6px}
+.dec{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.dc{padding:3px 10px;border-radius:99px;background:rgba(57,255,136,.12);color:var(--g);font-family:var(--mono);font-size:.78rem}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,40px);opacity:0;padding:7px 16px;border-radius:99px;background:var(--g);color:#04140a;font-weight:700;font-size:.8rem;z-index:9;pointer-events:none;transition:.3s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style></head><body>
+<div id="haze"></div><div id="ground"></div><div id="ring"></div><div id="beam"></div>
+
+<section id="s1" class="scene on" tabindex="0" aria-label="Welcome. Press to continue">
+ <div class="frame"><h1>Welcome</h1><p class="sub">Firmware you can trust, checked against the chip's own SVD</p></div>
+ <p class="tap">Tap to move ahead</p>
+</section>
+
+<section id="s2" class="scene"><div class="wrap">
+ <h2>Choose your chip</h2><p class="mut">Each chip comes with its official register map. Pick one to start.</p>
+ <div class="bar"><input id="q" placeholder="Search chips" aria-label="Search chips"><span id="off" hidden>Preview mode: the backend is not reachable, showing sample chips.</span></div>
+ <div id="cards"></div>
+</div></section>
+
+<section id="s3" class="scene">
+ <div class="top"><button id="back">Back to chips</button><span id="chip"></span><span class="badge" id="cnt" hidden></span><span class="sp"></span><span class="mut">Ctrl+Enter runs</span></div>
+ <div class="grid">
+  <div class="panel">
+   <div class="tabs"><span class="tab on" data-mode="gen" tabindex="0">Generate</span><span class="tab" data-mode="ver" tabindex="0">Check my code</span></div>
+   <div id="gen"><div class="pres"></div><textarea id="prompt" placeholder="Describe the firmware you need, for example: initialize USART2 at 115200 baud and send a character."></textarea>
+    <div class="opt">Auto-fix attempts <select id="rt"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div></div>
+   <div id="ver" hidden><textarea id="mine" placeholder="Paste your own C code here. It is checked against the chip's SVD."></textarea><div class="opt"></div></div>
+   <button id="go">Generate and verify</button>
+  </div>
+  <div>
+   <div class="panel" id="cp">
+    <div class="hd"><span class="tab on" data-t="c" tabindex="0">firmware.c</span><span class="tab" data-t="h" tabindex="0">svd_device.h</span><span class="sp"></span><button id="cpy">Copy code</button><button id="dl">Download</button></div>
+    <pre><code id="code"></code></pre>
+   </div>
+   <div class="panel" style="margin-top:20px"><div class="hd"><b>Verification log</b><span class="pill" id="pill" hidden></span></div><div id="log" class="mut">Results appear here after you run a check.</div></div>
+  </div>
+ </div>
+</section>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+let started=0,busy=0,mcu='',mode='gen',tab='c',code='',hdr='',tt,offline=0;
+const FAM=[[/^STM32H5/,'Cortex-M33','250 MHz','TrustZone security and a rich peripheral set. The newest high-performance STM32 line.'],
+[/^STM32H7/,'Cortex-M7','up to 480 MHz','Top STM32 performance with large memories. Great for DSP, graphics and heavy DMA use.'],
+[/^STM32F4/,'Cortex-M4F','up to 180 MHz','The classic workhorse with a hardware FPU and the biggest community.'],
+[/^STM32F1/,'Cortex-M3','72 MHz','The original popular STM32. Simple, cheap and well documented.'],
+[/^STM32L4/,'Cortex-M4F','80 MHz','Ultra-low-power with an FPU. Built for battery-powered devices.'],
+[/^STM32G4/,'Cortex-M4F','170 MHz','Made for motor control and analog-heavy designs.'],
+[/^STM32G0/,'Cortex-M0+','64 MHz','Low-cost entry point with a small footprint.'],
+[/^STM32U5/,'Cortex-M33','160 MHz','Very low power plus TrustZone security.']];
+const info=n=>FAM.find(f=>f[0].test(n))||[0,'ARM Cortex-M','','Its full register map is loaded from the official CMSIS-SVD file.'];
+const PRE=[['USART2 send','Initialize USART2 at 115200 baud rate, enable transmitter and receiver, and write a function to send a single character.'],
+['GPIOA LED','Configure GPIOA pin 5 as a push-pull output and blink an LED with a simple delay loop.'],
+['TIM2 timer','Set up TIM2 as a 1 kHz periodic timer with an update interrupt.']];
+async function api(p,o){const r=await fetch(p,o),j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||r.statusText);return j}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1700)}
+
+function start(){if(started)return;started=1;document.body.classList.add('drop');$('#s1').classList.add('leave');
+ setTimeout(()=>{document.body.classList.add('hit');$('#s1').classList.remove('on');$('#s2').classList.add('on','in')},1000)}
+$('#s1').addEventListener('click',start);
+document.addEventListener('keydown',e=>{
+ if(!started&&(e.key=='Enter'||e.key==' ')){e.preventDefault();start()}
+ if((e.ctrlKey||e.metaKey)&&e.key=='Enter'&&$('#s3').classList.contains('on'))run();
+ if(e.key=='Escape'&&$('#s3').classList.contains('on'))back()});
+
+async function load(){let l;
+ try{l=(await api('/api/mcus')).mcus}catch(e){offline=1;$('#off').hidden=0;l=['STM32H523','STM32H562','STM32F407','STM32H743','STM32L476']}
+ $('#cards').innerHTML=l.map((n,i)=>{const f=info(n);return `<article class="card" data-n="${esc(n)}" style="--i:${i}"><div class="ic">◈</div><h3>${esc(n)}</h3><div class="fam">${f[1]}${f[2]?', '+f[2]:''}</div><div class="more"><p>${f[3]}</p><p class="mut">Register map file: <code>${esc(n)}.svd</code>. Every peripheral, register offset and bit field is checked against it.</p></div><div class="row"><button class="ghost" data-m>Read more</button><button class="sel" data-s>Select</button></div></article>`}).join('')||'<p class="mut">No .svd files found in the svd_data folder.</p>'}
+$('#cards').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;
+ if(e.target.matches('[data-m]')){const o=c.classList.toggle('open');e.target.textContent=o?'Read less':'Read more'}
+ if(e.target.matches('[data-s]'))pick(c.dataset.n)});
+$('#q').addEventListener('input',e=>{const v=e.target.value.toLowerCase();$$('.card').forEach(c=>c.style.display=c.dataset.n.toLowerCase().includes(v)?'':'none')});
+
+function pick(n){mcu=n;$('#s2').classList.add('fade');
+ setTimeout(()=>{$('#s2').classList.remove('on','fade','in');document.body.classList.add('dash');$('#chip').textContent=n;reset();$('#s3').classList.add('on')},650)}
+function back(){$('#s3').classList.remove('on');document.body.classList.remove('dash');setTimeout(()=>{$('#s2').classList.add('on')},250)}
+$('#back').onclick=back;
+
+$('.pres').innerHTML=PRE.map((p,i)=>`<button data-p="${i}">${p[0]}</button>`).join('');
+$('.pres').addEventListener('click',e=>{if(e.target.dataset.p){$('#prompt').value=PRE[e.target.dataset.p][1];$('#prompt').focus()}});
+function tabs(sel,attr,fn){$$(sel).forEach(t=>{const go=()=>{$$(sel).forEach(x=>x.classList.remove('on'));t.classList.add('on');fn(t.dataset[attr])};t.onclick=go;t.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();go()}}})}
+tabs('[data-mode]','mode',m=>{mode=m;$('#gen').hidden=m!='gen';$('#ver').hidden=m!='ver';$('#go').textContent=m=='gen'?'Generate and verify':'Check my code'});
+tabs('[data-t]','t',t=>{tab=t;draw()});
+
+const hl=s=>esc(s).replace(/(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")|(#\s*\w+)|\b(void|int|char|if|else|while|for|return|static|volatile|const|typedef|struct|define|uint\d+_t)\b|\b(0x[0-9A-Fa-f]+[UL]*|\d+[UL]*)\b/g,
+ (m,c,s2,p,k)=>`<i class="${c?'c':s2?'s':p?'p':k?'k':'n'}">${m}</i>`);
+function draw(){const t=tab=='c'?code:hdr;$('#code').innerHTML=t?hl(t):'<span class="mut">// Your verified C code will appear here.</span>'}
+function reset(){code=hdr='';draw();$('#pill').hidden=1;$('#cnt').hidden=1;$('#log').innerHTML='Results appear here after you run a check.'}
+function load_(v){$('#cp').classList.toggle('scan',v);$('#go').disabled=v;$('#go').textContent=v?'Checking against the SVD…':(mode=='gen'?'Generate and verify':'Check my code')}
+
+function render(ls,ok,n,pc,notes){const p=$('#pill');p.hidden=0;p.className='pill '+(ok?'ok':'no');
+ p.textContent=ok?`Passed in ${n} attempt${n>1?'s':''}`:`Failed after ${n} attempt${n>1?'s':''}`;
+ if(pc){$('#cnt').hidden=0;$('#cnt').textContent=pc+' peripherals loaded'}
+ $('#log').innerHTML=ls.map(a=>`<div class="att ${a.passed?'good':'bad'}"><b>Attempt ${a.attempt}: ${a.passed?'verified against the SVD':'violations found'}</b>${(a.errors||[]).map(e=>`<div class="er">${esc(e)}</div>`).join('')}${(a.warnings||[]).map(e=>`<div class="wr">${esc(e)}</div>`).join('')}${(a.decoded||[]).length?`<div class="dec">${a.decoded.map(d=>`<span class="dc">${esc(d)}</span>`).join('')}</div>`:''}</div>`).join('')+(notes||[]).map(x=>`<div class="mut">${esc(x)}</div>`).join('')}
+
+async function run(){if(busy)return;const v=(mode=='gen'?$('#prompt'):$('#mine')).value.trim();
+ if(!v)return toast(mode=='gen'?'Describe the firmware first':'Paste some code first');
+ busy=1;load_(1);const H={'Content-Type':'application/json'};
+ try{if(mode=='gen'){const j=await api('/api/generate',{method:'POST',headers:H,body:JSON.stringify({mcu_name:mcu,prompt:v,max_retries:+$('#rt').value})});
+   code=j.final_code;hdr=j.header_code||'';draw();render(j.logs,j.success,j.total_attempts,j.extracted_peripherals_count)}
+  else{const j=await api('/api/verify',{method:'POST',headers:H,body:JSON.stringify({mcu_name:mcu,code:v})});
+   code=v;hdr=j.header_code||'';draw();render([{attempt:1,passed:j.passed,errors:j.errors,warnings:j.warnings,decoded:j.decoded}],j.passed,1,0,j.notes)}}
+ catch(e){$('#pill').hidden=1;$('#log').innerHTML=`<div class="att bad"><div class="er">${esc(offline?'The backend is not reachable. Start it with: python -m uvicorn backend.main:app --reload':e.message)}</div></div>`}
+ busy=0;load_(0)}
+$('#go').onclick=run;
+
+$('#cpy').onclick=async()=>{const t=tab=='c'?code:hdr;if(!t)return toast('Nothing to copy yet');
+ try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}
+ toast('Code copied ✓')};
+$('#dl').onclick=()=>{const t=tab=='c'?code:hdr;if(!t)return toast('Nothing to download yet');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=tab=='c'?'firmware.c':'svd_device.h';a.click();toast('Downloaded')};
+load();draw();
+</script></body></html>

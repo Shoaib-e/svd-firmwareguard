@@ -1,0 +1,138 @@
+[
+ {
+  "id": "usart2_tx",
+  "category": "uart",
+  "prompt": "Initialize USART2 at 115200 baud rate, enable transmitter and receiver, and write a function to send a single character.",
+  "must_use": [
+   "USART2"
+  ]
+ },
+ {
+  "id": "usart2_echo",
+  "category": "uart",
+  "prompt": "Set up USART2 at 115200 baud and write a polling loop that receives a byte and echoes it back.",
+  "must_use": [
+   "USART2"
+  ]
+ },
+ {
+  "id": "usart1_string",
+  "category": "uart",
+  "prompt": "Initialize USART1 at 9600 baud and write a function that sends a null-terminated string.",
+  "must_use": [
+   "USART1|USART->"
+  ]
+ },
+ {
+  "id": "usart3_rx_irq",
+  "category": "uart",
+  "prompt": "Enable the USART3 receive interrupt and write the interrupt handler that stores received bytes in a buffer.",
+  "must_use": [
+   "USART3"
+  ]
+ },
+ {
+  "id": "lpuart1_tx",
+  "category": "uart",
+  "prompt": "Initialize LPUART1 at 9600 baud and write a function that sends one character.",
+  "must_use": [
+   "LPUART1|LPUART->"
+  ]
+ },
+ {
+  "id": "gpio_led",
+  "category": "gpio",
+  "prompt": "Configure GPIOA pin 5 as a push-pull output and blink an LED with a simple delay loop.",
+  "must_use": [
+   "GPIOA"
+  ]
+ },
+ {
+  "id": "gpio_button",
+  "category": "gpio",
+  "prompt": "Configure GPIOC pin 13 as an input with pull-up and write a function that returns whether the button is pressed.",
+  "must_use": [
+   "GPIOC"
+  ]
+ },
+ {
+  "id": "gpio_bsrr",
+  "category": "gpio",
+  "prompt": "Set up GPIOB pin 0 as an output and toggle it using the BSRR register only, without read-modify-write.",
+  "must_use": [
+   "GPIOB"
+  ]
+ },
+ {
+  "id": "tim2_irq",
+  "category": "timer",
+  "prompt": "Set up TIM2 as a 1 kHz periodic timer with an update interrupt and an interrupt handler that sets a flag.",
+  "must_use": [
+   "TIM2"
+  ]
+ },
+ {
+  "id": "tim3_pwm",
+  "category": "timer",
+  "prompt": "Configure TIM3 channel 1 for PWM output at 1 kHz with 25 percent duty cycle.",
+  "must_use": [
+   "TIM3"
+  ]
+ },
+ {
+  "id": "tim6_delay",
+  "category": "timer",
+  "prompt": "Use TIM6 as a microsecond delay timer and write a delay_us function.",
+  "must_use": [
+   "TIM6"
+  ]
+ },
+ {
+  "id": "spi1_master",
+  "category": "bus",
+  "prompt": "Configure SPI1 as master, 8-bit frames, mode 0, and write a function that transfers one byte.",
+  "must_use": [
+   "SPI1|SPI->"
+  ]
+ },
+ {
+  "id": "i2c1_write",
+  "category": "bus",
+  "prompt": "Initialize I2C1 in master mode and write a function that sends one byte to a 7-bit device address.",
+  "must_use": [
+   "I2C1|I2C->"
+  ]
+ },
+ {
+  "id": "adc1_single",
+  "category": "analog",
+  "prompt": "Initialize ADC1 and write a function that performs one software-triggered conversion on channel 0 and returns the result.",
+  "must_use": [
+   "ADC1|ADC->"
+  ]
+ },
+ {
+  "id": "exti13",
+  "category": "irq",
+  "prompt": "Configure an interrupt on the falling edge of pin PC13 using EXTI and write its handler.",
+  "must_use": [
+   "EXTI"
+  ]
+ },
+ {
+  "id": "iwdg_start",
+  "category": "system",
+  "prompt": "Start the independent watchdog IWDG with a reload value of 1000 and write a function to refresh it.",
+  "must_use": [
+   "IWDG"
+  ]
+ },
+ {
+  "id": "rng_read",
+  "category": "system",
+  "prompt": "Enable the RNG peripheral and write a function that returns one 32-bit random number.",
+  "must_use": [
+   "RNG"
+  ]
+ }
+]
