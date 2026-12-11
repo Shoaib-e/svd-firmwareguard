@@ -92,4 +92,4 @@ The SVD files come from the chip vendor. Keep their licence headers and attribut
 
 ## AI assistance
 
-[State which AI tools you used, for what, and how you checked the results, as your instructor requires.]
+We have used Claude sonnet 5.5 and gemini 3.5 for research and code assitance.
