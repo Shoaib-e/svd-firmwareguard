@@ -31,7 +31,7 @@ back for automatic fixing. A second mode checks hand-written C code without usin
 ## Setup (Windows PowerShell)
 
 ```
-git clone https://github.com/<shoaib_e>/svd-firmwareguard.git
+git clone https://github.com/<username>/svd-firmwareguard.git
 cd svd-firmwareguard
 python -m venv venv
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
